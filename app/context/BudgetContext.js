@@ -7,10 +7,9 @@ export const BudgetProvider = ({ children }) => {
   const [balance, setBalance] = useState(0);
   const [expenses, setExpenses] = useState([]);
 
-  // 🔹 Load data from Supabase
+ 
   const fetchData = async () => {
     try {
-      // 🟢 Use maybeSingle() so it doesn’t throw error if no rows
       const { data: balanceData, error: balanceError } = await supabase
         .from('balance')
         .select('amount')
@@ -19,7 +18,6 @@ export const BudgetProvider = ({ children }) => {
 
       if (balanceError) console.error('Balance fetch error:', balanceError);
 
-      // 🟡 If no balance row exists, create one automatically
       if (!balanceData) {
         const { error: insertError } = await supabase
           .from('balance')
@@ -47,7 +45,6 @@ export const BudgetProvider = ({ children }) => {
     fetchData();
   }, []);
 
-  // 🔹 Add expense + update balance in Supabase
   const addExpense = async (description, amount) => {
     if (amount <= 0 || amount > balance) {
       alert('Invalid or insufficient balance');
@@ -55,7 +52,6 @@ export const BudgetProvider = ({ children }) => {
     }
 
     try {
-      // 1️⃣ Insert new expense
       const { data: newExpense, error: expenseError } = await supabase
         .from('expenses')
         .insert([{ description, amount }])
@@ -64,10 +60,8 @@ export const BudgetProvider = ({ children }) => {
 
       if (expenseError) throw expenseError;
 
-      // 2️⃣ Compute new balance
       const newBalance = balance - amount;
 
-      // 3️⃣ Update balance in Supabase
       const { error: balanceError } = await supabase
         .from('balance')
         .update({ amount: newBalance })
@@ -75,7 +69,6 @@ export const BudgetProvider = ({ children }) => {
 
       if (balanceError) throw balanceError;
 
-      // 4️⃣ Update app state
       setBalance(newBalance);
       setExpenses([newExpense, ...expenses]);
 
@@ -85,7 +78,6 @@ export const BudgetProvider = ({ children }) => {
     }
   };
 
-  // 🔹 Add balance + update Supabase
   const addBalance = async (amount) => {
     if (amount <= 0) {
       alert('Enter a valid amount');
