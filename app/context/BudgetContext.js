@@ -28,7 +28,7 @@ export const BudgetProvider = ({ children }) => {
         setBalance(balanceData.amount);
       }
 
-      // 🔹 Load expenses
+      
       const { data: expensesData, error: expensesError } = await supabase
         .from('expenses')
         .select('*')
